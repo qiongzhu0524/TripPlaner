@@ -151,8 +151,8 @@ def extract_final_output_node(
     for msg in messages:
         if isinstance(msg, AIMessage):
             ai_message_count += 1
-            if msg.content:
-                final_content = msg.content
+            if text := str(msg.text):
+                final_content = text
             if msg.tool_calls:
                 for tc in msg.tool_calls:
                     tool_calls_made.append({
@@ -170,7 +170,7 @@ def extract_final_output_node(
     # 提取 token 用量
     usage = None
     for msg in reversed(messages):
-        if isinstance(msg, AIMessage) and hasattr(msg, "usage_metadata"):
+        if isinstance(msg, AIMessage) and msg.usage_metadata is not None:
             um = msg.usage_metadata
             usage = {
                 "input_tokens": um.get("input_tokens", 0),

@@ -21,12 +21,12 @@ async function handleSubmit(data: TripFormData) {
       budget_level: data.budgetLevel,
       interests: data.interests.length > 0 ? data.interests : undefined,
     })
-    message.success('旅行计划生成成功！')
-    router.push({
+    await router.push({
       name: 'result',
       params: { tripId: result.trip_id },
       state: { plan: result },
     })
+    message.success('旅行计划生成成功！')
   } catch (e: any) {
     message.error(`生成失败: ${e.response?.data?.detail || e.message}`)
   } finally {

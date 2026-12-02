@@ -11,7 +11,7 @@ export interface TripPlanRequest {
   interests?: string[]
 }
 
-export interface TripPlanResponse {
+export type TripPlanResponse = {
   trip_id: string
   destination: string
   start_date: string
@@ -23,12 +23,12 @@ export interface TripPlanResponse {
   usage: TokenUsage | null
 }
 
-export interface ToolCallRecord {
+export type ToolCallRecord = {
   tool: string
   args_summary: string
 }
 
-export interface TokenUsage {
+export type TokenUsage = {
   input_tokens: number
   output_tokens: number
 }

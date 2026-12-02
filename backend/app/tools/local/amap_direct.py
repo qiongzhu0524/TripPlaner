@@ -241,19 +241,21 @@ async def get_transit_route(origin: str, destination: str, city: str) -> dict:
         return {"error": "No transit route found"}
 
     transit = route["transits"][0]
+    segments = []
+    for segment in transit.get("segments", []):
+        bus = segment.get("bus") or {}
+        line = next(iter(bus.get("buslines") or []), {})
+        segments.append({
+            "type": bus.get("type", "walking"),
+            "name": line.get("name", ""),
+            "stops": line.get("via_stops", 0),
+        })
     return {
         "distance": transit.get("distance", "N/A"),
         "duration": transit.get("duration", "N/A"),
         "cost": transit.get("cost", "N/A"),
         "walking_distance": transit.get("walking_distance", "N/A"),
-        "segments": [
-            {
-                "type": s.get("bus", {}).get("type", "walking"),
-                "name": s.get("bus", {}).get("buslines", [{}])[0].get("name", ""),
-                "stops": s.get("bus", {}).get("buslines", [{}])[0].get("via_stops", 0),
-            }
-            for s in transit.get("segments", [])
-        ],
+        "segments": segments,
     }
 
 

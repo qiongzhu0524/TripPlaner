@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { reactive } from 'vue'
+import type { Dayjs } from 'dayjs'
 import type { TripFormData } from '../types/trip'
 
 const emit = defineEmits<{
@@ -23,15 +24,19 @@ const interestOptions = [
 const loading = defineModel<boolean>('loading', { default: false })
 
 function handleSubmit() {
-  if (!form.destination || !form.startDate) return
-  emit('submit', { ...form })
+  if (loading.value) return
+  emit('submit', { ...form, destination: form.destination.trim() })
 }
 </script>
 
 <template>
   <a-card title="✈️ 规划你的旅行" style="max-width: 700px; margin: 0 auto">
-    <a-form layout="vertical" @finish="handleSubmit">
-      <a-form-item label="目的地城市" required>
+    <a-form :model="form" layout="vertical" @finish="handleSubmit">
+      <a-form-item
+        label="目的地城市"
+        name="destination"
+        :rules="[{ required: true, whitespace: true, message: '请输入目的地城市' }]"
+      >
         <a-input
           v-model:value="form.destination"
           placeholder="例如：北京、上海、成都"
@@ -41,17 +46,26 @@ function handleSubmit() {
 
       <a-row :gutter="16">
         <a-col :span="12">
-          <a-form-item label="出发日期" required>
+          <a-form-item
+            label="出发日期"
+            name="startDate"
+            :rules="[{ required: true, message: '请选择出发日期' }]"
+          >
             <a-date-picker
               v-model:value="form.startDate"
+              value-format="YYYY-MM-DD"
               style="width: 100%"
               size="large"
-              :disabled-date="(d: any) => d && d.isBefore(new Date(), 'day')"
+              :disabled-date="(d: Dayjs) => d.isBefore(new Date(), 'day')"
             />
           </a-form-item>
         </a-col>
         <a-col :span="12">
-          <a-form-item label="旅行天数">
+          <a-form-item
+            label="旅行天数"
+            name="days"
+            :rules="[{ required: true, type: 'integer', min: 1, max: 30, message: '请输入 1 至 30 的整数天数' }]"
+          >
             <a-input-number
               v-model:value="form.days"
               :min="1"
