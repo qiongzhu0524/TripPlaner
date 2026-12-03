@@ -329,6 +329,7 @@ TripPlaner_2/
 │   │   ├── services/api.ts               # API 客户端 + SSE EventSource 消费
 │   │   └── types/trip.ts                 # TypeScript 类型定义
 │   └── vite.config.ts                    # 开发服务器 + API 代理
+├── doc/                                  # 参考文档、审查报告和重构建议
 ├── docker-compose.yml                     # App + PostgreSQL pgvector
 ├── CLAUDE.md                              # Claude Code 项目指南
 └── README.md                              # 本文
@@ -782,8 +783,9 @@ uv run pytest                # 测试
 ### B. 参考文档
 
 - [CLAUDE.md](CLAUDE.md) — Claude Code 开发指南（含完整架构分层和常用命令）
-- [参考.md](参考.md) — HelloAgents 旧版项目文档
-- [重构建议.md](重构建议.md) — 7 阶段重构规划
+- [参考.md](doc/参考.md) — HelloAgents 旧版项目文档
+- [review1.md](doc/review1.md) — 初始版本代码审查
+- [重构建议.md](doc/重构建议.md) — 7 阶段重构规划
 
 ---
 

@@ -14,7 +14,7 @@ AI 驱动旅游规划应用的首个完整提交，涵盖 **87 个文件，+10,4
 
 ## 🔴 严重问题
 
-### 1. `end_date` 日期计算越界 — [trip_service.py:81](backend/app/services/trip_service.py#L81)
+### 1. `end_date` 日期计算越界 — [trip_service.py:81](https://github.com/qiongzhu0524/TripPlaner/blob/41fcbbc38150ff1c1db66c0bfec72e0ce24fc03f/backend/app/services/trip_service.py#L81)
 
 ```python
 end_date = start_date.replace(day=start_date.day + days - 1) if days > 0 else start_date
@@ -28,7 +28,7 @@ from datetime import timedelta
 end_date = start_date + timedelta(days=days - 1)
 ```
 
-### 2. `ChatRequest.session_id` 定义为必填但代码当可选使用 — [schemas.py:137](backend/app/models/schemas.py#L137) / [chat.py:41](backend/app/api/routes/chat.py#L41)
+### 2. `ChatRequest.session_id` 定义为必填但代码当可选使用 — [schemas.py:137](https://github.com/qiongzhu0524/TripPlaner/blob/41fcbbc38150ff1c1db66c0bfec72e0ce24fc03f/backend/app/models/schemas.py#L137) / [chat.py:41](https://github.com/qiongzhu0524/TripPlaner/blob/41fcbbc38150ff1c1db66c0bfec72e0ce24fc03f/backend/app/api/routes/chat.py#L41)
 
 ```python
 # schemas.py — session_id 为必填 str，无 Optional
@@ -40,7 +40,7 @@ session_id = req.session_id or f"chat_{uuid.uuid4().hex[:12]}"
 
 **修复建议：** 将 schema 中的 `session_id: str` 改为 `session_id: Optional[str] = None`。
 
-### 3. 流式端点使用 GET + Query 参数传输消息 — [chat.py:103-108](backend/app/api/routes/chat.py#L103-L108)
+### 3. 流式端点使用 GET + Query 参数传输消息 — [chat.py:103-108](https://github.com/qiongzhu0524/TripPlaner/blob/41fcbbc38150ff1c1db66c0bfec72e0ce24fc03f/backend/app/api/routes/chat.py#L103-L108)
 
 ```python
 @router.get("/message/stream")
@@ -53,7 +53,7 @@ async def chat_message_stream(
 
 **修复建议：** 改为 POST 端点，将参数放入请求体。
 
-### 4. `asyncio.Queue` 无 `maxsize` 时不会触发 `QueueFull` — [streaming.py:43-45](backend/app/agent/streaming.py#L43-L45)
+### 4. `asyncio.Queue` 无 `maxsize` 时不会触发 `QueueFull` — [streaming.py:43-45](https://github.com/qiongzhu0524/TripPlaner/blob/41fcbbc38150ff1c1db66c0bfec72e0ce24fc03f/backend/app/agent/streaming.py#L43-L45)
 
 ```python
 def sync_handler(event_type: str, data: dict) -> None:
@@ -64,7 +64,7 @@ def sync_handler(event_type: str, data: dict) -> None:
 
 **修复建议：** 设置 `queue = asyncio.Queue(maxsize=256)` 或移除去不执行的异常捕获。
 
-### 5. SQL 注入模式：嵌入向量通过字符串拼接插入 SQL — [store.py:92-98](backend/app/rag/store.py#L92-L98)
+### 5. SQL 注入模式：嵌入向量通过字符串拼接插入 SQL — [store.py:92-98](https://github.com/qiongzhu0524/TripPlaner/blob/41fcbbc38150ff1c1db66c0bfec72e0ce24fc03f/backend/app/rag/store.py#L92-L98)
 
 ```python
 embedding_str = f"[{','.join(str(v) for v in embedding)}]"
@@ -80,7 +80,7 @@ await self._session.execute(
 
 ## 🟡 中等问题
 
-### 6. 工具初始化代码重复三次 — [chat.py:44-52](backend/app/api/routes/chat.py#L44-L52) / [chat.py:132-137](backend/app/api/routes/chat.py#L132-L137) / [trip.py:49-57](backend/app/api/routes/trip.py#L49-L57)
+### 6. 工具初始化代码重复三次 — [chat.py:44-52](https://github.com/qiongzhu0524/TripPlaner/blob/41fcbbc38150ff1c1db66c0bfec72e0ce24fc03f/backend/app/api/routes/chat.py#L44-L52) / [chat.py:132-137](https://github.com/qiongzhu0524/TripPlaner/blob/41fcbbc38150ff1c1db66c0bfec72e0ce24fc03f/backend/app/api/routes/chat.py#L132-L137) / [trip.py:49-57](https://github.com/qiongzhu0524/TripPlaner/blob/41fcbbc38150ff1c1db66c0bfec72e0ce24fc03f/backend/app/api/routes/trip.py#L49-L57)
 
 三个端点几乎相同地注册 8 个工具。应抽取为工厂函数：
 
@@ -99,11 +99,11 @@ def create_default_registry() -> ToolRegistry:
 
 **修复建议：** 在 `MemoryManager` 或 `TripService` 层添加显式的 `await self._session.commit()`。
 
-### 8. Alembic 未初始化 — [pyproject.toml:14](backend/pyproject.toml#L14)
+### 8. Alembic 未初始化 — [pyproject.toml:14](https://github.com/qiongzhu0524/TripPlaner/blob/41fcbbc38150ff1c1db66c0bfec72e0ce24fc03f/backend/pyproject.toml#L14)
 
 `alembic>=1.13` 在依赖中但未设置迁移环境。表需要手动创建或依赖 SQLAlchemy `create_all`（未在代码中调用）。`rag/store.py` 和 `memory/models.py` 中的注释提到需要 `ALTER TABLE ... ADD COLUMN IF NOT EXISTS embedding vector(1536)` 手工 SQL。
 
-### 9. `MemoryManager.build_context` 重复查询 — [manager.py:64-66](backend/app/memory/manager.py#L64-L66)
+### 9. `MemoryManager.build_context` 重复查询 — [manager.py:64-66](https://github.com/qiongzhu0524/TripPlaner/blob/41fcbbc38150ff1c1db66c0bfec72e0ce24fc03f/backend/app/memory/manager.py#L64-L66)
 
 ```python
 profile = await self.long_term.get_profile(user_id)  # 查询 1
@@ -119,11 +119,11 @@ record = await self.long_term.get_or_create_profile(user_id)
 profile = record.to_profile_dict()
 ```
 
-### 10. RAG 嵌入生成整个链路是空的 — [long_term.py:165-185](backend/app/memory/long_term.py#L165-L185) / [store.py](backend/app/rag/store.py)
+### 10. RAG 嵌入生成整个链路是空的 — [long_term.py:165-185](https://github.com/qiongzhu0524/TripPlaner/blob/41fcbbc38150ff1c1db66c0bfec72e0ce24fc03f/backend/app/memory/long_term.py#L165-L185) / [store.py](https://github.com/qiongzhu0524/TripPlaner/blob/41fcbbc38150ff1c1db66c0bfec72e0ce24fc03f/backend/app/rag/store.py)
 
 `generate_embedding()` 永远返回 `None`，导致 `search_similar_users()` 返回空列表，整个 RAG 管道无法工作。Embedder 也未检查 API key。
 
-### 11. `summarize_and_compress` 缺少事务保护 — [short_term.py:110-202](backend/app/memory/short_term.py#L110-L202)
+### 11. `summarize_and_compress` 缺少事务保护 — [short_term.py:110-202](https://github.com/qiongzhu0524/TripPlaner/blob/41fcbbc38150ff1c1db66c0bfec72e0ce24fc03f/backend/app/memory/short_term.py#L110-L202)
 
 方法内执行 delete + insert 操作，如果 insert 失败，已删除的消息无法恢复。
 
@@ -131,7 +131,7 @@ profile = record.to_profile_dict()
 
 ## 🟢 低优先级 / 风格建议
 
-### 12. `Settings` 单例在模块加载时实例化 — [config.py:95](backend/app/config.py#L95)
+### 12. `Settings` 单例在模块加载时实例化 — [config.py:95](https://github.com/qiongzhu0524/TripPlaner/blob/41fcbbc38150ff1c1db66c0bfec72e0ce24fc03f/backend/app/config.py#L95)
 
 ```python
 settings = Settings()  # 模块级单例
@@ -139,7 +139,7 @@ settings = Settings()  # 模块级单例
 
 这导致环境变量在 import 时读取，测试时替换环境变量较为困难。可考虑惰性初始化或依赖注入。
 
-### 13. 默认数据库密码硬编码 — [config.py:35](backend/app/config.py#L35)
+### 13. 默认数据库密码硬编码 — [config.py:35](https://github.com/qiongzhu0524/TripPlaner/blob/41fcbbc38150ff1c1db66c0bfec72e0ce24fc03f/backend/app/config.py#L35)
 
 ```python
 dsn: str = "postgresql+asyncpg://tripuser:tripsecret@localhost:5432/tripplaner"
@@ -147,7 +147,7 @@ dsn: str = "postgresql+asyncpg://tripuser:tripsecret@localhost:5432/tripplaner"
 
 虽然可通过环境变量覆盖，但默认密码出现在代码中。`.env.example` 已存在，建议默认值为空并强制通过环境变量配置。
 
-### 14. MCP 适配器 `_connected` 状态与实际不符 — [adapter.py:96-131](backend/app/tools/mcp/adapter.py#L96-L131)
+### 14. MCP 适配器 `_connected` 状态与实际不符 — [adapter.py:96-131](https://github.com/qiongzhu0524/TripPlaner/blob/41fcbbc38150ff1c1db66c0bfec72e0ce24fc03f/backend/app/tools/mcp/adapter.py#L96-L131)
 
 ```python
 async def connect(self) -> None:
@@ -173,11 +173,11 @@ async def connect(self) -> None:
 - API 端点
 - Anthropic 格式转换
 
-### 17. `docker-compose.yml` 缺少 app 服务的 health check — [docker-compose.yml:3-13](docker-compose.yml#L3-L13)
+### 17. `docker-compose.yml` 缺少 app 服务的 health check — [docker-compose.yml:3-13](https://github.com/qiongzhu0524/TripPlaner/blob/41fcbbc38150ff1c1db66c0bfec72e0ce24fc03f/docker-compose.yml#L3-L13)
 
 只有 db 服务定义了 `healthcheck`，app 服务依赖 `condition: service_healthy` 但自身无法被外部监控。
 
-### 18. Anthropic 流式处理中 `input_json_delta` 的 JSON 累积可能失败 — [anthropic.py:239-244](backend/app/agent/providers/anthropic.py#L239-L244)
+### 18. Anthropic 流式处理中 `input_json_delta` 的 JSON 累积可能失败 — [anthropic.py:239-244](https://github.com/qiongzhu0524/TripPlaner/blob/41fcbbc38150ff1c1db66c0bfec72e0ce24fc03f/backend/app/agent/providers/anthropic.py#L239-L244)
 
 ```python
 elif delta.type == "input_json_delta":
