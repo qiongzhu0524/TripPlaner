@@ -128,10 +128,9 @@ graph LR
 git clone <repo-url> && cd TripPlaner_2
 
 # 2. 配置 API Key
-cp backend/.env.example backend/.env
-# 编辑 backend/.env，至少填：
-#   AMAP__API_KEY=你的高德key
-#   LLM_OPENAI__API_KEY=sk-xxx    （三选一即可）
+test -e .env || cp .env.example .env
+# 编辑仓库根目录的 .env，填写 AMAP__API_KEY 和 LLM_OPENAI__API_KEY。
+# 使用兼容中转时，设置 LLM_OPENAI__BASE_URL，并确认 LLM_OPENAI__MODEL 受支持。
 
 # 3. 启动后端 + 数据库
 docker compose up -d
