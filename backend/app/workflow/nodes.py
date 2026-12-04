@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, ToolMessage
+from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, SystemMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -84,9 +84,13 @@ async def prepare_prompt_node(
         f"and create a detailed day-by-day itinerary with estimated costs."
     )
 
+    messages = [HumanMessage(content=user_input)]
+    if instructions := state.get("output_instructions"):
+        messages = [SystemMessage(content=f"{system_prompt}\n\n{instructions}"), *messages]
+
     return {
         "system_prompt": system_prompt,
-        "messages": [HumanMessage(content=user_input)],
+        "messages": messages,
     }
 
 

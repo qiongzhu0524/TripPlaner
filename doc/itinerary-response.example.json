@@ -1,0 +1,98 @@
+{
+  "trip_id": "example-chengdu-3-days",
+  "destination": "成都",
+  "days": [
+    {
+      "date": "2027-04-16",
+      "title": "老城慢游",
+      "area": "青羊区 · 武侯区",
+      "activities": [
+        {
+          "id": "kuanzhai",
+          "name": "宽窄巷子",
+          "arrival_time": "09:30",
+          "address": "青羊区金河路口",
+          "duration_minutes": 75
+        },
+        {
+          "id": "park",
+          "name": "人民公园",
+          "arrival_time": "11:15",
+          "address": "青羊区少城路",
+          "duration_minutes": 90
+        },
+        {
+          "id": "wuhou",
+          "name": "武侯祠",
+          "arrival_time": "14:00",
+          "address": "武侯区武侯祠大街 231 号",
+          "duration_minutes": 120,
+          "note": "购票方式及开放时间待确认"
+        }
+      ],
+      "legs": [
+        {"from_activity_id": "kuanzhai", "to_activity_id": "park", "mode": "步行", "estimated_minutes": 15},
+        {"from_activity_id": "park", "to_activity_id": "wuhou", "mode": "公交", "estimated_minutes": 30}
+      ]
+    },
+    {
+      "date": "2027-04-17",
+      "title": "从熊猫基地到太古里",
+      "area": "成华区 · 锦江区",
+      "activities": [
+        {
+          "id": "panda",
+          "name": "成都大熊猫繁育研究基地",
+          "arrival_time": "08:30",
+          "address": "成华区熊猫大道 1375 号",
+          "duration_minutes": 180,
+          "note": "门票、入园时间和入口待确认"
+        },
+        {
+          "id": "chunxi",
+          "name": "春熙路午餐",
+          "arrival_time": "12:45",
+          "address": "锦江区春熙路商圈",
+          "duration_minutes": 75
+        },
+        {
+          "id": "taikoo",
+          "name": "太古里与大慈寺",
+          "arrival_time": "14:30",
+          "address": "锦江区中纱帽街附近",
+          "duration_minutes": 120
+        }
+      ],
+      "legs": [
+        {"from_activity_id": "panda", "to_activity_id": "chunxi", "mode": "公交转地铁", "estimated_minutes": 65},
+        {"from_activity_id": "chunxi", "to_activity_id": "taikoo", "mode": "步行", "estimated_minutes": 10}
+      ]
+    },
+    {
+      "date": "2027-04-18",
+      "title": "草堂与金沙",
+      "area": "青羊区",
+      "activities": [
+        {
+          "id": "cottage",
+          "name": "杜甫草堂",
+          "arrival_time": "09:00",
+          "address": "青羊区青华路 37 号",
+          "duration_minutes": 120,
+          "note": "开放时间待确认"
+        },
+        {
+          "id": "jinsha",
+          "name": "金沙遗址博物馆",
+          "arrival_time": null,
+          "address": "青羊区金沙遗址路 2 号",
+          "duration_minutes": 150,
+          "note": "开放时间及预约方式待确认"
+        }
+      ],
+      "legs": [
+        {"from_activity_id": "cottage", "to_activity_id": "jinsha", "mode": "公交", "estimated_minutes": null}
+      ]
+    }
+  ]
+}

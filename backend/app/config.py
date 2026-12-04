@@ -59,6 +59,7 @@ class Settings(BaseSettings):
     # 通用设置
     debug: bool = False
     log_level: str = "INFO"
+    guest_planning_enabled: bool = False
 
     # LLM 提供者
     llm_openai: LLMProviderConfig = Field(default_factory=LLMProviderConfig)

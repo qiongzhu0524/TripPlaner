@@ -5,7 +5,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import java.awt.Dimension
-import tripplaner.itinerary.TripEditor
+import tripplaner.planning.TripPlanerApp
 
 fun main() = application {
     Window(
@@ -14,6 +14,6 @@ fun main() = application {
         onCloseRequest = ::exitApplication,
     ) {
         window.minimumSize = Dimension(750, 540)
-        TripEditor()
+        TripPlanerApp(System.getenv("TRIPPLANER_API_URL") ?: "http://127.0.0.1:8000")
     }
 }

@@ -42,7 +42,9 @@ internal fun DayTimeline(day: TripDay, onEdit: (Stop) -> Unit, onDelete: (Stop) 
                 style = style.headlineSmall,
                 fontWeight = FontWeight.Bold,
             )
-            Text("${day.area}  ·  ${day.stops.size} 个活动", color = colors.onSurfaceVariant, style = style.bodyMedium)
+            val activityCount = "${day.stops.size} 个活动"
+            val summary = day.area?.let { "$it  ·  $activityCount" } ?: activityCount
+            Text(summary, color = colors.onSurfaceVariant, style = style.bodyMedium)
             HorizontalDivider(Modifier.padding(top = 16.dp, bottom = 14.dp))
 
             if (day.stops.isEmpty()) Text("这一天还没有安排活动。", color = colors.onSurfaceVariant)
@@ -68,7 +70,7 @@ private fun StopRow(stop: Stop, onEdit: () -> Unit, onDelete: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(stop.time, style = style.labelLarge, color = colors.primary, fontWeight = FontWeight.Bold)
+            Text(stop.time ?: "待定", style = style.labelLarge, color = colors.primary, fontWeight = FontWeight.Bold)
             Box(Modifier.size(7.dp).background(colors.primary, CircleShape))
         }
         Column(
@@ -76,9 +78,9 @@ private fun StopRow(stop: Stop, onEdit: () -> Unit, onDelete: () -> Unit) {
                 .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 8.dp),
         ) {
             Text(stop.name, Modifier.semantics { heading() }, style = style.titleMedium, fontWeight = FontWeight.Bold)
-            Text(stop.address, Modifier.padding(top = 2.dp), style = style.bodyMedium, color = colors.onSurfaceVariant)
+            Text(stop.address ?: "地址待确认", Modifier.padding(top = 2.dp), style = style.bodyMedium, color = colors.onSurfaceVariant)
             Text(
-                "建议停留 ${stop.durationMinutes} 分钟",
+                stop.durationMinutes?.let { "建议停留 $it 分钟" } ?: "停留时间待定",
                 Modifier.padding(top = 6.dp),
                 style = style.bodySmall,
                 color = colors.onSurfaceVariant,
@@ -97,13 +99,14 @@ private fun StopRow(stop: Stop, onEdit: () -> Unit, onDelete: () -> Unit) {
 @Composable
 private fun LegRow(leg: Leg?) {
     val colors = MaterialTheme.colorScheme
+    val duration = leg?.minutes?.let { "约 $it 分钟" } ?: "耗时待估算"
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 53.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(1.dp, 32.dp).background(colors.outlineVariant))
         Text(
-            leg?.let { "${it.mode} · 约 ${it.minutes} 分钟" } ?: "这段交通待估算",
+            if (leg == null) "这段交通待估算" else leg.mode?.let { "$it · $duration" } ?: duration,
             modifier = Modifier.padding(start = 18.dp),
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,

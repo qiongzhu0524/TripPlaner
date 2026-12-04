@@ -80,10 +80,19 @@ private val editorTypography = Typography().let {
 }
 
 @Composable
-fun TripEditor() {
-    var trip by remember { mutableStateOf(sampleTrip) }
+internal fun TripPlanerTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = editorColors, typography = editorTypography, content = content)
+}
+
+@Composable
+internal fun TripEditor(
+    initialTrip: Trip = sampleTrip,
+    isSample: Boolean = true,
+    onNewTrip: (() -> Unit)? = null,
+) {
+    var trip by remember { mutableStateOf(initialTrip) }
     var previousTrip by remember { mutableStateOf<Trip?>(null) }
-    var selectedDay by remember { mutableStateOf(sampleTrip.days.first().id) }
+    var selectedDay by remember { mutableStateOf(initialTrip.days.first().id) }
     var editingStop by remember { mutableStateOf<Stop?>(null) }
     var deletingStop by remember { mutableStateOf<Stop?>(null) }
     val day = trip.days.first { it.id == selectedDay }
@@ -95,7 +104,7 @@ fun TripEditor() {
         }
     }
 
-    MaterialTheme(colorScheme = editorColors, typography = editorTypography) {
+    TripPlanerTheme {
         Surface(Modifier.fillMaxSize()) {
             Column {
                 Row(
@@ -104,7 +113,7 @@ fun TripEditor() {
                 ) {
                     Text("TripPlaner", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
-                        "样例行程 · 改动不保存",
+                        if (isSample) "样例行程 · 改动不保存" else "游客行程 · 改动不保存",
                         modifier = Modifier.weight(1f).padding(start = 16.dp),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -116,6 +125,7 @@ fun TripEditor() {
                             previousTrip = null
                         },
                     )
+                    onNewTrip?.let { TextButton(onClick = it) { Text("新建行程") } }
                 }
                 HorizontalDivider()
                 Row(Modifier.weight(1f)) {
@@ -217,7 +227,7 @@ private fun DayNavigation(trip: Trip, selectedDay: Int, onSelectDay: (Int) -> Un
 
 @Composable
 private fun EditTimeDialog(day: TripDay, stop: Stop, onClose: () -> Unit, onApply: (String) -> Unit) {
-    var input by remember(stop.id) { mutableStateOf(stop.time) }
+    var input by remember(stop.id) { mutableStateOf(stop.time.orEmpty()) }
     val time = input.trim()
     val error = day.timeError(stop.id, time)
     AlertDialog(
@@ -232,8 +242,8 @@ private fun EditTimeDialog(day: TripDay, stop: Stop, onClose: () -> Unit, onAppl
                     onValueChange = { input = it },
                     label = { Text("到达时间（HH:mm）") },
                     singleLine = true,
-                    isError = error != null,
-                    supportingText = error?.let { { Text(it) } },
+                    isError = time.isNotEmpty() && error != null,
+                    supportingText = error?.takeIf { time.isNotEmpty() }?.let { { Text(it) } },
                 )
             }
         },

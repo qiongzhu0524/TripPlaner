@@ -21,7 +21,7 @@ internal data class TripDay(
     val id: Int,
     val date: String,
     val title: String,
-    val area: String,
+    val area: String?,
     val stops: List<Stop>,
     val legs: List<Leg>,
 ) {
@@ -31,10 +31,10 @@ internal data class TripDay(
         val index = stops.indexOfFirst { it.id == stopId }
         if (index == -1) return "活动已不存在"
         if (!clockTime.matches(time)) return "请输入有效的 24 小时时间，例如 09:30"
-        val previous = stops.getOrNull(index - 1)
-        val next = stops.getOrNull(index + 1)
-        if (previous != null && time <= previous.time) return "须晚于上一站的 ${previous.time}"
-        if (next != null && time >= next.time) return "须早于下一站的 ${next.time}"
+        val previous = (index - 1 downTo 0).firstNotNullOfOrNull { stops[it].time }
+        val next = (index + 1 until stops.size).firstNotNullOfOrNull { stops[it].time }
+        if (previous != null && time <= previous) return "须晚于前面已安排的 $previous"
+        if (next != null && time >= next) return "须早于后面已安排的 $next"
         return null
     }
 }
@@ -43,11 +43,11 @@ private val clockTime = Regex("(?:[01][0-9]|2[0-3]):[0-5][0-9]")
 
 internal data class Stop(
     val id: String,
-    val time: String,
+    val time: String?,
     val name: String,
-    val address: String,
-    val durationMinutes: Int,
+    val address: String?,
+    val durationMinutes: Int?,
     val note: String? = null,
 )
 
-internal data class Leg(val from: String, val to: String, val mode: String, val minutes: Int)
+internal data class Leg(val from: String, val to: String, val mode: String?, val minutes: Int?)

@@ -34,6 +34,8 @@ def build_trip_planning_graph(
     model: BaseChatModel,
     tools: list[BaseTool],
     max_iterations: int = 10,
+    *,
+    use_memory: bool = True,
 ) -> CompiledStateGraph:
     """构建并编译行程规划 LangGraph StateGraph。
 
@@ -56,25 +58,28 @@ def build_trip_planning_graph(
     workflow = StateGraph(TripPlanState)
 
     # 添加节点
-    workflow.add_node("load_profile", load_profile_node)
     workflow.add_node("prepare_prompt", prepare_prompt_node)
     workflow.add_node("execute_agent", react_agent)  # 嵌套子图
     workflow.add_node("extract_output", extract_final_output_node)
-    workflow.add_node("save_memory", save_memory_node)
 
-    # 连接边
-    workflow.add_edge(START, "load_profile")
-    workflow.add_edge("load_profile", "prepare_prompt")
     workflow.add_edge("prepare_prompt", "execute_agent")
     workflow.add_edge("execute_agent", "extract_output")
-    workflow.add_edge("extract_output", "save_memory")
-    workflow.add_edge("save_memory", END)
+    if use_memory:
+        workflow.add_node("load_profile", load_profile_node)
+        workflow.add_node("save_memory", save_memory_node)
+        workflow.add_edge(START, "load_profile")
+        workflow.add_edge("load_profile", "prepare_prompt")
+        workflow.add_edge("extract_output", "save_memory")
+        workflow.add_edge("save_memory", END)
+    else:
+        workflow.add_edge(START, "prepare_prompt")
+        workflow.add_edge("extract_output", END)
 
     # 编译（recursion_limit 控制 Agent 最大迭代次数）
     compiled = workflow.compile()
 
     logger.info(
-        f"Trip planning graph compiled: 5 nodes, "
+        f"Trip planning graph compiled: use_memory={use_memory}, "
         f"recursion_limit={max_iterations * 2 + 5}"
     )
     return compiled

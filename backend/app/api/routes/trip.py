@@ -1,16 +1,37 @@
 """行程规划 API 端点。"""
 
+import asyncio
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db
+from app.config import settings
+from app.models.itinerary import GuestPlanRequest, ItineraryResponse
 from app.models.schemas import TripPlanRequest
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+
+@router.post("/guest/plan", response_model=ItineraryResponse)
+async def plan_guest_trip(req: GuestPlanRequest) -> ItineraryResponse:
+    """Generate an unsaved itinerary for local development without using user memory."""
+    if not settings.guest_planning_enabled:
+        raise HTTPException(status_code=503, detail="Guest planning is disabled")
+
+    from app.services.guest_planning import generate_guest_itinerary
+
+    try:
+        async with asyncio.timeout(180):
+            return await generate_guest_itinerary(req)
+    except TimeoutError:
+        raise HTTPException(status_code=504, detail="Itinerary generation timed out") from None
+    except Exception as exc:
+        logger.warning("Guest itinerary generation failed: %s", type(exc).__name__)
+        raise HTTPException(status_code=502, detail="Could not generate an itinerary") from None
 
 
 @router.post("/plan", response_model=dict)
