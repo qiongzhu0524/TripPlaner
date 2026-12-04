@@ -142,10 +142,12 @@ curl http://localhost:8000/health
 
 ### 3.3 启动前端
 
+Web 前端统一使用 pnpm，版本见 `frontend/package.json` 的 `packageManager` 字段。
+
 ```bash
 cd frontend
-npm install
-npm run dev
+pnpm install --frozen-lockfile
+pnpm run dev
 # 打开 http://localhost:5173
 ```
 
@@ -158,7 +160,7 @@ cd backend
 cp .env.example .env   # 编辑 API Key
 
 # 使用 uv（推荐，更快）
-uv sync --group dev
+uv sync --extra dev --extra rag
 uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
 # 或 pip
@@ -694,12 +696,12 @@ data: {"content": "根据搜索结果，为您推荐...", "tool_calls": []}
 ```bash
 # 后端
 cd backend
-uv sync --group dev
+uv sync --extra dev --extra rag
 cp .env.example .env
 
 # 前端
-cd frontend
-npm install
+cd ../frontend
+pnpm install --frozen-lockfile
 ```
 
 ### 8.2 代码规范
@@ -712,6 +714,8 @@ uv run ruff check .          # Lint
 uv run mypy app/             # 类型检查
 uv run pytest                # 测试
 ```
+
+提交到 `main` 的 PR 会自动执行后端测试。要在本地复现 CI，从 `backend/` 运行 `uv sync --locked --extra dev`，再运行 `uv run --no-sync pytest -q`。
 
 ### 8.3 项目依赖
 

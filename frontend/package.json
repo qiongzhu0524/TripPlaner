@@ -2,6 +2,7 @@
   "name": "tripplaner-frontend",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@10.34.9",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,6 +13,7 @@
     "@ant-design/icons-vue": "^7.0.1",
     "ant-design-vue": "^4.2.6",
     "axios": "^1.18.0",
+    "dayjs": "1.11.21",
     "vue": "^3.5.38",
     "vue-router": "^4.6.4"
   },
