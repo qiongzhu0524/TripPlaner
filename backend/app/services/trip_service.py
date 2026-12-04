@@ -6,7 +6,7 @@
 
 import logging
 import uuid
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from langchain_core.language_models import BaseChatModel
@@ -34,6 +34,8 @@ class TripService:
         llm: BaseChatModel,
         tools: list[BaseTool],
         max_iterations: int = 10,
+        *,
+        use_memory: bool = True,
     ) -> None:
         """使用 LLM 和工具初始化。
 
@@ -45,17 +47,19 @@ class TripService:
         self._llm = llm
         self._tools = tools
         self._max_iterations = max_iterations
+        self._use_memory = use_memory
 
         # 编译图（TripService 内部管理，避免路由层感知）
         self._graph = build_trip_planning_graph(
             model=llm,
             tools=tools,
             max_iterations=max_iterations,
+            use_memory=use_memory,
         )
 
     async def plan_trip(
         self,
-        user_id: str,
+        user_id: str | None,
         destination: str,
         start_date: date,
         days: int = 3,
@@ -64,6 +68,8 @@ class TripService:
         interests: list[str] | None = None,
         dietary_preferences: list[str] | None = None,
         stream_handler=None,
+        *,
+        output_instructions: str = "",
     ) -> dict[str, Any]:
         """执行完整的行程规划流水线。
 
@@ -88,10 +94,9 @@ class TripService:
         Returns:
             包含行程安排、提示和元数据的行程规划字典。
         """
-        if days > 0:
-            end_date = start_date.replace(day=start_date.day + days - 1)
-        else:
-            end_date = start_date
+        if self._use_memory and not user_id:
+            raise ValueError("A user ID is required for memory-enabled planning")
+        end_date = start_date + timedelta(days=max(0, days - 1))
 
         session_id = f"trip_{uuid.uuid4().hex[:12]}"
 
@@ -105,7 +110,6 @@ class TripService:
 
         # 构建初始状态
         initial_state: TripPlanState = {
-            "user_id": user_id,
             "session_id": session_id,
             "destination": destination,
             "start_date": start_date.isoformat(),
@@ -116,9 +120,12 @@ class TripService:
             "interests": interests or [],
             "dietary_preferences": dietary_preferences or [],
             "tools_description": tools_description,
+            "output_instructions": output_instructions,
             # 消息由 prepare_prompt_node 设置
             "messages": [],
         }
+        if self._use_memory and user_id:
+            initial_state["user_id"] = user_id
 
         # 注入 LLM 到 config（供 save_memory_node 使用）
         config = {"configurable": {"llm": self._llm}}

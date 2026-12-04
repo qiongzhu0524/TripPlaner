@@ -14,7 +14,7 @@ AI 驱动的旅行规划助手，采用 **FastAPI + Vue 3** 前后端分离架�
 cd backend
 
 # 安装依赖
-uv sync --group dev          # 含dev/rag依赖
+uv sync --extra dev --extra rag
 
 # 启动开发服务器 (端口 8000)
 uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
@@ -32,20 +32,22 @@ uv run mypy app/                        # 类型检查
 
 ### 前端 (Vue 3, TypeScript)
 
+只使用 `frontend/package.json` 指定版本的 pnpm，并维护 `pnpm-lock.yaml`，不要使用 npm 或 npx。
+
 ```bash
 cd frontend
 
 # 安装依赖
-npm install
+pnpm install --frozen-lockfile
 
 # 启动开发服务器 (端口 5173, API代理 -> localhost:8000)
-npm run dev
+pnpm run dev
 
 # 构建
-npm run build
+pnpm run build
 
 # 类型检查
-npx vue-tsc --noEmit
+pnpm exec vue-tsc --noEmit
 ```
 
 ### Docker

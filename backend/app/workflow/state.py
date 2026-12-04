@@ -30,6 +30,7 @@ class TripPlanState(TypedDict, total=False):
     budget_level: str
     interests: list[str]
     dietary_preferences: list[str]
+    output_instructions: str
 
     # ---- 中间结果 ----
     user_profile: dict
