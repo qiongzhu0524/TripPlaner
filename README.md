@@ -121,6 +121,8 @@ graph LR
 - **高德地图 API Key** → [免费申请](https://lbs.amap.com/)
 - **至少一个 LLM API Key**（OpenAI / Anthropic / DeepSeek 任选其一）
 
+Windows 桌面客户端联调服务器时，可参考 [Podman + Quadlet 后端部署说明](deploy/README.md)。
+
 ### 3.2 Docker Compose 一键启动
 
 ```bash

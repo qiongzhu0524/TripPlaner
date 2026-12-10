@@ -1,0 +1,19 @@
+[Unit]
+Description=TripPlaner API
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+Image=localhost/tripplaner:@REVISION@
+Pull=never
+ContainerName=tripplaner
+EnvironmentFile=%h/.config/tripplaner/backend.env
+Environment=GUEST_PLANNING_ENABLED=true
+PublishPort=127.0.0.1:8000:8000
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target
