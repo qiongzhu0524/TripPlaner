@@ -1,3 +1,7 @@
-# Repository instructions
+# 项目指令
 
-Use pnpm for `frontend/`. Follow the version in `frontend/package.json` and keep `frontend/pnpm-lock.yaml` as the only frontend lockfile. Run frontend commands from `frontend/`; do not use `npm` or `npx` for project dependencies or scripts.
+- Web 前端在 `frontend/`，从该目录运行命令，使用 `package.json` 指定版本的 pnpm，仅维护 `pnpm-lock.yaml`。
+- 文档按需查询：开发、部署、接口和历史资料的入口在 [docs/README.md](docs/README.md)。只读取当前任务相关的内容。
+- 涉及架构、业务规则、接口、依赖或部署时，规划前按模块查 [决策索引](docs/decisions/README.md)，再读相关记录，确认状态与适用范围。
+- 重要取舍达成时主动整理决策，收尾前检查是否漏记；正式生效和替代以用户明确确认及其来源为准。未知理由标明未知，不根据实现补猜。
+- 项目知识与历史记录放在 `docs/` 对应文档中；本文件保持简短，与 `CLAUDE.md` / `AGENTS.md` 内容一致。
