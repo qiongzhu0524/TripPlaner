@@ -138,6 +138,21 @@ class ChatRequest(BaseModel):
     message: str
 
 
+class ConversationHistoryItem(BaseModel):
+    """A client-held message used for a non-persistent exploration preview."""
+
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=8000)
+
+
+class GuestConversationRequest(BaseModel):
+    """One turn in an ephemeral guest conversation."""
+
+    message: str = Field(min_length=1, max_length=2000)
+    history: list[ConversationHistoryItem] = Field(default_factory=list, max_length=20)
+    deep_research: bool = False
+
+
 class ChatResponse(BaseModel):
     """Agent 的聊天响应。"""
 

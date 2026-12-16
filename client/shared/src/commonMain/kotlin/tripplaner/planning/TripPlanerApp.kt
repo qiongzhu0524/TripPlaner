@@ -9,7 +9,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -21,16 +20,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import tripplaner.itinerary.Trip
 import tripplaner.itinerary.TripEditor
-import tripplaner.itinerary.TripPlanerTheme
+import tripplaner.ui.TripPlanerTheme
 import tripplaner.itinerary.sampleTrip
 
 @Composable
 fun TripPlanerApp(baseUrl: String) {
-    val api = remember(baseUrl) { GuestPlanningApi(baseUrl) }
-    DisposableEffect(api) { onDispose { api.close() } }
-    PlanningWorkspace(onGenerate = api::generate)
+    TripPlanerTheme { ConversationWorkspace(baseUrl) }
 }
 
+// Kept as an isolated workspace utility while itinerary generation is connected
+// to the conversation flow. The desktop app no longer routes users to this form.
 @Composable
 internal fun PlanningWorkspace(onGenerate: suspend (PlanInput) -> Trip) {
     var openedTrip by remember { mutableStateOf<OpenedTrip?>(null) }

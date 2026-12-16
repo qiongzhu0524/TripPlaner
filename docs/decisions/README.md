@@ -3,6 +3,9 @@
 | 决策 | 检索关键词 |
 | --- | --- |
 | [DEC-003 项目决策可手动触发记录，技术路线保持开放](DEC-003-decision-memory.md) | 决策追溯、项目记忆、手动触发、自动记录、跨会话检索、Trellis、Hook、ADR |
+| [DEC-004 以对话探索逐步形成旅行计划](DEC-004-conversational-trip-discovery.md) | 产品方向、旅行探索、对话式规划、渐进式检索、个性化推荐、行程生成 |
+| [DEC-005 首个对话原型复用现有 Agent 与旅行工具](DEC-005-first-conversation-prototype-reuses-existing-stack.md) | 原型、LangGraph、ReAct、SSE、地图工具、对话探索、技术复用 |
+| [DEC-006 客户端采用系统字体与共享排版](DEC-006-client-system-fonts.md) | 中文字体、系统字体、Compose、排版、安装包 |
 | [DEC-002 项目指令简短，知识按需查阅](DEC-002-context-on-demand.md) | 上下文、文档、记忆、CLAUDE.md、AGENTS.md、按需查询 |
 | [DEC-001 首阶段通过 SSH 隧道联调游客规划](DEC-001-guest-planning-over-ssh.md) | 部署、游客规划、Windows、桌面端、Podman、Quadlet、SSH、PostgreSQL |
 

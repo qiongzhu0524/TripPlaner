@@ -32,8 +32,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.Typography
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,39 +48,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.painterResource
 import tripplaner.resources.Res
 import tripplaner.resources.undo
-
-private val editorColors = lightColorScheme(
-    primary = Color(0xFF155D50),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFDCEEE7),
-    onPrimaryContainer = Color(0xFF15493E),
-    surface = Color(0xFFFFFFFF),
-    surfaceContainer = Color(0xFFF3F6F5),
-    onSurface = Color(0xFF182322),
-    onSurfaceVariant = Color(0xFF52625F),
-    outlineVariant = Color(0xFFDCE5E1),
-    error = Color(0xFF9C333C),
-)
-
-private val editorTypography = Typography().let {
-    it.copy(
-        headlineSmall = it.headlineSmall.copy(letterSpacing = 0.sp),
-        titleMedium = it.titleMedium.copy(letterSpacing = 0.sp),
-        bodyLarge = it.bodyLarge.copy(letterSpacing = 0.sp),
-        bodyMedium = it.bodyMedium.copy(letterSpacing = 0.sp),
-        bodySmall = it.bodySmall.copy(letterSpacing = 0.sp),
-        labelLarge = it.labelLarge.copy(letterSpacing = 0.sp),
-    )
-}
-
-@Composable
-internal fun TripPlanerTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = editorColors, typography = editorTypography, content = content)
-}
+import tripplaner.ui.TripPlanerTheme
 
 @Composable
 internal fun TripEditor(

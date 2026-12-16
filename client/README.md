@@ -1,6 +1,6 @@
 # TripPlaner 桌面客户端
 
-独立的 Kotlin / Compose Multiplatform 工程，和 FastAPI 后端、Vue 网页共用仓库，独立构建。可输入目的地、日期和天数，由本地 FastAPI 生成真实行程，也可离线打开成都三日样例。两种行程都能按天查看、改时间、移除活动及撤销最近一次修改。改动只保存在本次窗口会话中。
+独立的 Kotlin / Compose Multiplatform 工程，和 FastAPI 后端、Vue 网页共用仓库，独立构建。当前桌面端默认进入对话探索原型：先自然交流，用户主动深入搜索时调用现有地图工具；行程编辑器和成都三日样例暂未接入对话流程。行程可按天查看、改时间、移除活动及撤销最近一次修改，改动只保存在本次窗口会话中。
 
 ## 运行和验证
 
@@ -21,11 +21,13 @@ podman run --rm --env-file .env -e GUEST_PLANNING_ENABLED=true \
   -p 127.0.0.1:8000:8000 tripplaner-guest
 ```
 
-桌面端默认请求 `http://127.0.0.1:8000`，可用 `TRIPPLANER_API_URL` 指定其他本地测试地址。未启用后端时，「查看样例」仍可使用。游客接口不应开放到公网；它没有身份验证，也不读取或写入用户画像和记忆。
+桌面端默认请求 `http://127.0.0.1:8000`，可用 `TRIPPLANER_API_URL` 指定其他本地测试地址。发送消息需要后端可用。游客接口不应开放到公网；它没有身份验证，也不读取或写入用户画像和记忆。
+
+对话探索接口为无登录的临时原型：消息历史由客户端保存在当前窗口，不写数据库；后端通过 `GUEST_PLANNING_ENABLED=true` 控制启用。它与游客行程接口一样，不应暴露到公网。登录、持久会话和跨设备同步尚未实现。
 
 ### 桌面环境和打包
 
-Linux / WSL 运行桌面窗口需要一套可用的图形会话（例如 WSLg）、JDK 所需的桌面系统库和中文字体。窗口启动报 `libX11.so.6` 缺失时，应检查系统运行环境，而不是重新下载 Gradle 依赖。
+Linux / WSL 运行桌面窗口需要一套可用的图形会话（例如 WSLg）、JDK 所需的桌面系统库和中文字体（如 Noto Sans CJK SC）。客户端使用平台默认字体，由 `shared/src/commonMain/kotlin/tripplaner/ui/TripPlanerTheme.kt` 统一排版。窗口启动报 `libX11.so.6` 缺失时，应检查系统运行环境，而不是重新下载 Gradle 依赖。
 
 原生 Windows（PowerShell）：
 

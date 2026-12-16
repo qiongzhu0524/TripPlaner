@@ -7,7 +7,10 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.schemas import ChatRequest, ChatResponse
+from app.config import settings
+from app.models.schemas import (
+    ChatRequest, ChatResponse, GuestConversationRequest,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -117,6 +120,57 @@ async def chat_message_stream(
             user_input=message,
             system_prompt=system_prompt,
             conversation_history=None,
+        ),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+@router.post("/guest/explore/stream")
+async def guest_explore_stream(req: GuestConversationRequest) -> StreamingResponse:
+    """Stream one turn of an ephemeral travel discovery conversation.
+
+    The client owns the preview transcript. Nothing is persisted and no user
+    profile is loaded, so this endpoint is intended for private prototype use.
+    """
+    if not settings.guest_planning_enabled:
+        raise HTTPException(status_code=503, detail="Guest exploration is disabled")
+
+    from app.agent.react import ReActAgent
+    from app.agent.providers import create_llm_model
+    from app.agent.streaming import sse_event_generator
+    from app.tools.langchain_tools import create_all_tools
+
+    # Quick exploration avoids expensive or premature searches. The explicit
+    # deep_research action enables the existing real-data tools for this turn.
+    tools = create_all_tools() if req.deep_research else []
+    tool_descriptions = "\n".join(
+        f"- {tool.name}: {tool.description}" for tool in tools
+    ) or "No external search tools are enabled in this turn."
+    system_prompt = f"""你是 TripPlaner 的旅行探索助手。用中文自然对话，不要把对话变成逐项填表。
+
+用户条件：复用本轮提供的对话历史；不要反复询问已经说过的信息。信息不足时，先给仍然有用的初步方向，只询问一个会实质影响下一步的问题。用户可以自由补充或否定你的理解。
+
+快速探索模式：本轮没有启用外部查询。给出 2 到 3 个体验方向，说明它们的区别，并邀请用户选一个、补充条件或要求深入搜索。不要声称知道当下热点、开放状态、具体价格、实时天气或近期评价，也不要编造具体地点。
+
+深入搜索模式：可以使用以下工具。仅将工具结果支持的信息作为事实；说明信息来自地图查询，缺失的信息明确说尚未核实。先确认出发城市等必要条件，不要为了回答而编造。
+
+当前模式：{"深入搜索" if req.deep_research else "快速探索"}
+可用工具：
+{tool_descriptions}
+"""
+    history = [item.model_dump() for item in req.history]
+    agent = ReActAgent(model=create_llm_model(), tools=tools, max_iterations=5)
+    return StreamingResponse(
+        sse_event_generator(
+            agent=agent,
+            user_input=req.message,
+            system_prompt=system_prompt,
+            conversation_history=history,
         ),
         media_type="text/event-stream",
         headers={
