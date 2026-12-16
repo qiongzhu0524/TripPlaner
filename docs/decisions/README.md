@@ -2,6 +2,7 @@
 
 | 决策 | 检索关键词 |
 | --- | --- |
+| [DEC-003 项目决策可手动触发记录，技术路线保持开放](DEC-003-decision-memory.md) | 决策追溯、项目记忆、手动触发、自动记录、跨会话检索、Trellis、Hook、ADR |
 | [DEC-002 项目指令简短，知识按需查阅](DEC-002-context-on-demand.md) | 上下文、文档、记忆、CLAUDE.md、AGENTS.md、按需查询 |
 | [DEC-001 首阶段通过 SSH 隧道联调游客规划](DEC-001-guest-planning-over-ssh.md) | 部署、游客规划、Windows、桌面端、Podman、Quadlet、SSH、PostgreSQL |
 
